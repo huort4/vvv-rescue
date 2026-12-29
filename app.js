@@ -15,14 +15,12 @@ const NEW_ADDRESS = '0x21B26889a98b44F60bC0819FbaDc4e89B48D5CEb';
 const STAKING = '0x321b7ff75154472B18EDb199033fF4D116F340Ff';
 const VVV = '0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf';
 
-const pub = createPublicClient({
-  chain: base,
-  transport: fallback([
-    http('https://mainnet.base.org'),
-    http('https://base-rpc.publicnode.com'),
-    http('https://base.llamarpc.com'),
-  ]),
-});
+const transport = fallback([
+  http('https://mainnet.base.org'),
+  http('https://base-rpc.publicnode.com'),
+  http('https://base.llamarpc.com'),
+]);
+const pub = createPublicClient({ chain: base, transport });
 
 const erc20Abi = [
   { name: 'balanceOf', type: 'function', stateMutability: 'view', inputs: [{ name: 'a', type: 'address' }], outputs: [{ name: '', type: 'uint256' }] },
@@ -131,8 +129,8 @@ async function sendRescue() {
   $('sendBtn').disabled = true;
   $('prepareBtn').disabled = true;
   const { oldAcc, newAcc } = prepared;
-  const wallet = createWalletClient({ account: newAcc, chain: base, transport: pub.transport });
   try {
+    const wallet = createWalletClient({ account: newAcc, chain: base, transport });
     log('۱. ساخت قرارداد نجات...');
     const deployHash = await wallet.deployContract({
       abi: artifact.abi,
