@@ -112,9 +112,10 @@ async function prepare() {
     ]);
     const st = await refreshStatus();
     if (st.pending === 0n) throw new Error('ریواردی برای claim نیست.');
-    const need = 550000n * 12000000000n; // rough max cost for deploy + type4
+    const fees = await pub.estimateFeesPerGas();
+    const need = 900000n * fees.maxFeePerGas; // deploy 600k + type4 300k gas limit
     if (st.newEth < need) {
-      throw new Error('گس کیف جدید کم است. حداقل حدود 0.00001 ETH روی Base لازم است. الان: ' + formatUnits(st.newEth, 18));
+      throw new Error('گس کیف جدید کم است. حداقل حدود ' + formatUnits(need, 18) + ' ETH روی Base لازم است. الان: ' + formatUnits(st.newEth, 18));
     }
     prepared = { oldAcc, newAcc };
     $('sendBtn').disabled = false;
